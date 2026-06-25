@@ -1,6 +1,25 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Existing -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Timer survives backgrounding -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Overlay on top of blocked apps -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Read which app is in foreground (backup detection) -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Gauntlet vibration -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Restart session if phone reboots mid-session -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
       android:name=".MainApplication"
@@ -11,6 +30,8 @@
       android:theme="@style/AppTheme"
       android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
+
+      <!-- Main React Native activity (unchanged) -->
       <activity
         android:name=".MainActivity"
         android:label="@string/app_name"
@@ -23,5 +44,28 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
       </activity>
+
+      <!-- Gauntlet overlay screen (shown when a blocked app is opened) -->
+      <activity
+        android:name=".OverlayActivity"
+        android:exported="false"
+        android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+        android:launchMode="singleTop"
+        android:excludeFromRecents="true" />
+
+      <!-- Accessibility service — watches for blocked apps in foreground -->
+      <service
+        android:name=".BlockerAccessibilityService"
+        android:exported="true"
+        android:label="Interrupt Blocker"
+        android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+        <intent-filter>
+          <action android:name="android.accessibilityservice.AccessibilityService" />
+        </intent-filter>
+        <meta-data
+          android:name="android.accessibilityservice"
+          android:resource="@xml/accessibility_service_config" />
+      </service>
+
     </application>
 </manifest>
